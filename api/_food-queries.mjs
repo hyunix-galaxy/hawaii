@@ -46,6 +46,7 @@ export default [
  "Cajun Crab Waikiki Beach Walk 226 Lewers St Honolulu HI",
  "Waffle and Berry 2250 Kalakaua Ave Honolulu HI",
  "Teddy's Bigger Burgers 134 Kapahulu Ave Honolulu HI",
+ "Kona Coffee Purveyors International Market Place 2330 Kalakaua Ave Honolulu HI",
  "Daniel K. Inouye International Airport Honolulu HI",
  "Costco Wholesale 525 Alakawa St Honolulu HI",
  "Duke Kahanamoku Lagoon Honolulu HI",

@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
   <!-- 화면 스타일: Tailwind를 미리 만든 파일 (index.html의 클래스가 바뀌면 tailwind.css를 다시 만들어야 함 · tailwind.config.js 참고) -->
-  <link rel="stylesheet" href="/tailwind.css?v=202611261401">
+  <link rel="stylesheet" href="/tailwind.css?v=202612042330">
   <!-- 지도(Leaflet) · 지출 저장소(Supabase): 이 사이트에 함께 올린 파일, 화면 표시를 막지 않도록 defer -->
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <script defer src="/vendor/leaflet/leaflet.js"></script>
@@ -3581,7 +3581,7 @@
     if (legQueue.length) setTimeout(pumpLegQueue, 1200);
   }
   function loadRoadLegs() {
-    fetch('/road-legs.json?v=202611261401').then(r => r.ok ? r.json() : {}).then(j => {
+    fetch('/road-legs.json?v=202612042330').then(r => r.ok ? r.json() : {}).then(j => {
       ROAD_LEGS = j || {};
       roadLegsLoaded = true;
       Object.keys(decodedLegs).forEach(k => delete decodedLegs[k]);
@@ -5834,7 +5834,11 @@
       note: '매일 08:00~19:00 · 카운터에서 주문하면 자리로 가져다줘요 · 와플이 아주 달고 양이 많아 하프 사이즈 추천 후기 · 입구는 Royal Hawaiian Ave 쪽이 찾기 쉬워요 · (808) 206-8272', checked: '2026.11', src: 'https://wanderlog.com/place/details/1208913' },
     { cat: 'local', dish: '하와이 수제버거', name: "Teddy's Bigger Burgers", area: '카파훌루 (134 Kapahulu Ave)', query: "Teddy's Bigger Burgers 134 Kapahulu Ave Honolulu HI", near: '호놀룰루 동물원·카피올라니 공원 옆 · 힐튼에서 차로 약 10분', photoQ: 'food',
       items: [['버거 (크기·굽기 선택)', '약 $15~25'], ['밀크셰이크 · 감자튀김', '사이드']],
-      note: '매일 10:00~22:30 · 하와이에서 시작한 버거 체인 · 패티 크기와 굽기를 고를 수 있어요 · 해변·동물원 다녀오는 길에 들르기 좋아요', checked: '2026', src: 'https://waikikitrolley.com/en-hawaii-burger-list/' }
+      note: '매일 10:00~22:30 · 하와이에서 시작한 버거 체인 · 패티 크기와 굽기를 고를 수 있어요 · 해변·동물원 다녀오는 길에 들르기 좋아요', checked: '2026', src: 'https://waikikitrolley.com/en-hawaii-burger-list/' },
+    // ---- 카페 (2026.12.05 추가 · 사용자가 보낸 구글 지도 링크) ----
+    { cat: 'snack', dish: '코나 커피 · 퀸아망', name: 'Kona Coffee Purveyors', area: '인터내셔널 마켓 플레이스 (쿠히오 쪽 입구)', query: 'Kona Coffee Purveyors International Market Place 2330 Kalakaua Ave Honolulu HI', near: '힐튼에서 걸어서 약 20분 · 아침 커피', photoQ: 'food',
+      items: [['흑임자 퀸아망 (가장 인기)', '대표'], ['라테 · 아포가토', '대표'], ['푸어오버 커피', '약 $12']],
+      note: '매일 07:00~16:00 · 아침에는 줄이 30분 넘게 서는 날이 많아요 (오후가 한산) · 원두만 살 거면 줄 안 서도 돼요 · 바깥 자리는 새가 많아 몰 안쪽 자리 추천 · (808) 450-2364', checked: '2026.12', src: 'https://wanderlog.com/place/details/109991' }
   ];
 
   const FOOD_CATS = { plan: '📅 일정에 있음', snack: '🍩 간식·디저트', local: '🚚 푸드트럭·로컬', famous: '⭐ 유명 레스토랑', mart: '🛒 마트·쇼핑' };
