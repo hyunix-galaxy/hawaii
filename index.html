@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
   <!-- 화면 스타일: Tailwind를 미리 만든 파일 (index.html의 클래스가 바뀌면 tailwind.css를 다시 만들어야 함 · tailwind.config.js 참고) -->
-  <link rel="stylesheet" href="/tailwind.css?v=202612061221">
+  <link rel="stylesheet" href="/tailwind.css?v=202612131412">
   <!-- 지도(Leaflet) · 지출 저장소(Supabase): 이 사이트에 함께 올린 파일, 화면 표시를 막지 않도록 defer -->
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <script defer src="/vendor/leaflet/leaflet.js"></script>
@@ -3581,7 +3581,7 @@
     if (legQueue.length) setTimeout(pumpLegQueue, 1200);
   }
   function loadRoadLegs() {
-    fetch('/road-legs.json?v=202612061221').then(r => r.ok ? r.json() : {}).then(j => {
+    fetch('/road-legs.json?v=202612131412').then(r => r.ok ? r.json() : {}).then(j => {
       ROAD_LEGS = j || {};
       roadLegsLoaded = true;
       Object.keys(decodedLegs).forEach(k => delete decodedLegs[k]);
@@ -5842,7 +5842,11 @@
     // ---- 셰이브 아이스 (2026.12.06 추가 · 사용자가 보낸 구글 링크) ----
     { cat: 'snack', dish: '셰이브 아이스', name: 'Island Vintage Shave Ice', area: '로열 하와이안 센터 B동 1층 키오스크', query: 'Island Vintage Shave Ice Royal Hawaiian Center 2201 Kalakaua Ave Honolulu HI', near: '힐튼에서 걸어서 약 15분 · Island Vintage Coffee와 같은 센터', photoQ: 'food',
       items: [['헤븐리 릴리코이 · 아일랜드 선셋', '인기'], ['토핑: 모찌 · 프로즌 요거트 · 연유', '추가'], ['버블티 · 스무디', '음료']],
-      note: '매일 10:00~21:00 · 터치 화면으로 주문 · 카드만 받는다는 후기 · 저녁엔 줄이 길어 낮 시간 추천 · 양이 많아 키즈 사이즈도 충분 · (808) 926-5662', checked: '2026.12', src: 'https://www.royalhawaiiancenter.com/island-vintage-shave-ice' }
+      note: '매일 10:00~21:00 · 터치 화면으로 주문 · 카드만 받는다는 후기 · 저녁엔 줄이 길어 낮 시간 추천 · 양이 많아 키즈 사이즈도 충분 · (808) 926-5662', checked: '2026.12', src: 'https://www.royalhawaiiancenter.com/island-vintage-shave-ice' },
+    // ---- 하와이 한정 맥도날드 (2026.12.13 추가 · 사용자가 보낸 구글 지도 링크) ----
+    { cat: 'local', dish: '하와이 한정 맥도날드 메뉴', name: "McDonald's 카네오헤", area: '카네오헤 템플 밸리 쇼핑센터', query: "McDonald's 47-250 Hui Iwa St Kaneohe HI", near: 'D7 식물원·쿠알로아 가는 길 · 식물원에서 차로 약 10분', photoQ: 'food',
+      items: [['로컬 디럭스 아침 (스팸·소시지·밥)', '아침'], ['타로 파이 · 코코넛 파이', '한정'], ['데리야키 버거 (맥테리)', '한정']],
+      note: '매장 06:00~22:00 · 드라이브스루 05:30~23:00 (요일별 확인 필요) · 아침 플레이트엔 케첩 대신 간장 · 코코넛(하우피아)·타로 파이는 없는 날도 있어요 · 가격은 확인 못 했어요', checked: '2026.12', src: 'https://sporked.com/article/hawaii-mcdonalds-menu/' }
   ];
 
   const FOOD_CATS = { plan: '📅 일정에 있음', snack: '🍩 간식·디저트', local: '🚚 푸드트럭·로컬', famous: '⭐ 유명 레스토랑', mart: '🛒 마트·쇼핑' };
