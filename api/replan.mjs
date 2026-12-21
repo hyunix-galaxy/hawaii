@@ -89,7 +89,7 @@ async function askClaude(apiKey, input) {
       headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
         model, max_tokens: 2000,
-        tools: [PLAN_TOOL], tool_choice: { type: 'tool', name: 'propose_plan' },
+        tools: [PLAN_TOOL], tool_choice: /sonnet-5/.test(model) ? { type: 'auto' } : { type: 'tool', name: 'propose_plan' },   // 5 계열은 도구 강제 지정을 받지 않음
         messages: [{ role: 'user', content: PROMPT + '\n\n' + JSON.stringify(input) }]
       })
     });
@@ -97,7 +97,7 @@ async function askClaude(apiKey, input) {
     if (!r.ok) { const e = new Error('anthropic ' + r.status); e.status = r.status; throw e; }
     const out = await r.json();
     const use = (out.content || []).find(c => c.type === 'tool_use' && c.name === 'propose_plan');
-    if (!use || !use.input) throw new Error('no plan');
+    if (!use || !use.input) { lastErr = new Error(model + ' no plan'); console.log('anthropic', model, 'no plan'); continue; }
     return { data: use.input, model };
   }
   throw lastErr || new Error('no model');
