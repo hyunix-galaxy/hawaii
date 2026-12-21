@@ -17,7 +17,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
   <!-- 화면 스타일: Tailwind를 미리 만든 파일 (index.html의 클래스가 바뀌면 tailwind.css를 다시 만들어야 함 · tailwind.config.js 참고) -->
-  <link rel="stylesheet" href="/tailwind.css?v=202612131412">
+  <link rel="stylesheet" href="/tailwind.css?v=202612210633">
   <!-- 지도(Leaflet) · 지출 저장소(Supabase): 이 사이트에 함께 올린 파일, 화면 표시를 막지 않도록 defer -->
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
   <script defer src="/vendor/leaflet/leaflet.js"></script>
@@ -1348,6 +1348,105 @@
     .ps-dayflip .t { font-size: 15px; font-weight: 700; color: rgba(255,255,255,.85); white-space: nowrap; }
     #ps-sub.day-hl { animation: dayHl 1.6s ease; border-radius: 8px; }
     @keyframes dayHl { 0%, 55% { background: #d7f3ef; box-shadow: 0 0 0 4px #d7f3ef; color: #0b5f59; } 100% { background: transparent; box-shadow: 0 0 0 4px transparent; } }
+    /* ===== 실제 기록 · 일정 사진 · 남은 일정 정리 (2026.12) ===== */
+    .slot-st, .slot-ph, .slot-moved { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 9999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .slot-st.st-done { background: #e3f4e8; color: #1e6b3a; }
+    .slot-st.st-skip { background: #eceef0; color: var(--ink-2); }
+    .slot-st.st-chg { background: #fdf0d8; color: #8a5a00; }
+    .slot-ph { background: var(--bg); color: var(--ink-2); }
+    .slot-moved { background: var(--sea-soft); color: var(--sea); }
+    .slot-item.is-skip .slot-name { text-decoration: line-through; text-decoration-color: rgba(33,37,41,.35); color: var(--ink-3); }
+    .slot-item.is-skip .slot-thumb { opacity: .55; }
+    .away-list { display: flex; flex-direction: column; gap: 6px; }
+    .away-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; border-radius: var(--r-inner); background: var(--bg); color: var(--ink-3); }
+    .away-ic { width: 26px; height: 26px; border-radius: 9999px; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+    .away-txt { display: flex; flex-direction: column; min-width: 0; font-size: 12.5px; line-height: 1.4; }
+    .away-txt b { color: var(--ink-2); font-size: 13.5px; font-weight: 800; text-decoration: line-through; text-decoration-color: rgba(33,37,41,.3); }
+
+    .rec-card, .rec-panel { display: flex; flex-direction: column; gap: 10px; }
+    .rec-card { padding: 14px; border-radius: var(--r-inner); background: var(--bg); }
+    .rec-panel { margin-top: 14px; padding: 16px; border-radius: 24px; background: #fff; box-shadow: var(--shadow-card); }
+    .rec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .rec-title { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .rec-sum { font-size: 12.5px; font-weight: 700; color: var(--ink-3); text-align: right; }
+    .rec-soon { margin-top: 14px; padding: 12px 14px; border-radius: var(--r-inner); background: var(--bg); font-size: 13px; line-height: 1.6; color: var(--ink-2); text-wrap: pretty; }
+    .rec-sts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .rec-st { min-height: 44px; border-radius: 14px; background: var(--bg); font-size: 13.5px; font-weight: 800; color: var(--ink-2); }
+    .rec-st.on.st-done { background: #1e6b3a; color: #fff; }
+    .rec-st.on.st-skip { background: var(--ink); color: #fff; }
+    .rec-st.on.st-chg { background: #b97900; color: #fff; }
+    .rec-st:disabled { opacity: .5; }
+    .rec-form, .rec-extra-form, .mv-form { display: flex; flex-direction: column; gap: 6px; }
+    .rec-extra-form.hidden { display: none; }
+    .rec-row2 { display: grid; grid-template-columns: 128px 1fr; gap: 6px; }
+    .rec-dot { display: inline-block; width: 3px; height: 3px; border-radius: 9999px; background: var(--ink-3); vertical-align: middle; margin: 0 6px; opacity: .6; }
+    .rec-panel input, .rec-card input, .mv-form select, .mv-form input, .rp-admin input { min-height: 42px; border-radius: 12px; border: 1px solid var(--line); background: #fff; padding: 0 10px; font-size: 14px; color: var(--ink); min-width: 0; width: 100%; }
+    .rec-save { min-height: 42px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 800; padding: 0 14px; white-space: nowrap; }
+    .rec-save:disabled { background: var(--line); color: var(--ink-3); }
+    .rec-photos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .rec-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; border-radius: 14px; overflow: hidden; }
+    .rec-ph { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #e7e9ec; }
+    .rec-grid .rec-ph { border-radius: 0; }
+    .rec-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rec-ph-add { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: var(--bg); color: var(--ink-2); font-size: 20px; font-weight: 700; border: 1.5px dashed var(--line); }
+    .rec-ph-add span { font-size: 11.5px; font-weight: 800; }
+    .rec-more { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(33,37,41,.55); color: #fff; font-size: 16px; font-weight: 800; }
+    .rec-actions, .rec-mgr { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rec-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 12px; border-radius: 9999px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+    .rec-panel .rec-btn { background: var(--bg); box-shadow: none; }
+    .rec-plan-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 14px; border-radius: 14px; background: #fff; font-size: 13.5px; font-weight: 800; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+    .rec-plan-btn span { font-size: 18px; color: var(--ink-3); }
+    .rec-extras { display: flex; flex-direction: column; gap: 4px; }
+    .rec-extra { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #fff; }
+    .rec-extra-t { font-size: 12.5px; font-weight: 800; color: var(--sea); min-width: 40px; font-variant-numeric: tabular-nums; }
+    .rec-extra-n { display: flex; flex-direction: column; flex: 1; min-width: 0; font-size: 12.5px; color: var(--ink-3); line-height: 1.4; }
+    .rec-extra-n b { font-size: 13.5px; color: var(--ink); font-weight: 800; }
+    .rec-x { width: 30px; height: 30px; border-radius: 9999px; background: var(--bg); color: var(--ink-3); font-size: 12px; font-weight: 800; flex-shrink: 0; }
+    .rec-note { font-size: 12.5px; font-weight: 700; color: var(--ink-3); }
+    .rec-hist { display: flex; flex-direction: column; gap: 2px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .rec-hist-i { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-3); padding: 3px 0; }
+    .rec-hist-i span:nth-child(2) { color: var(--ink-2); font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rec-hist-i button { font-size: 12px; font-weight: 800; color: var(--sea); padding: 4px 2px; }
+    .mv-form { padding: 10px; border-radius: 14px; background: var(--bg); width: 100%; }
+    .mv-form select { appearance: auto; }
+
+    #replan-body { display: flex; flex-direction: column; gap: 8px; }
+    .rp-h { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 14px; font-weight: 800; color: var(--ink); }
+    .rp-h span { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 9999px; background: var(--bg); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; }
+    .rp-item, .rp-sug { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--r-inner); background: var(--bg); }
+    .rp-sug { flex-direction: row; align-items: center; }
+    .rp-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
+    .rp-txt b { font-size: 14px; font-weight: 800; color: var(--ink); }
+    .rp-why { color: var(--ink-2); text-wrap: pretty; }
+    .rp-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rp-empty, .rp-desc { font-size: 12.5px; line-height: 1.6; color: var(--ink-3); text-wrap: pretty; }
+    .rp-admin { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: var(--r-inner); background: var(--bg); }
+    .rp-admin .rp-h { margin-top: 0; }
+    .rp-admin .rec-row2 { grid-template-columns: 1fr auto; }
+    .rp-ai { min-height: 48px; border-radius: 9999px; background: var(--sea); color: #fff; font-size: 14.5px; font-weight: 800; }
+    .rp-ai:disabled { opacity: .7; }
+    .rp-ai-res { display: flex; flex-direction: column; gap: 8px; }
+    .rp-sum { font-size: 13.5px; line-height: 1.6; color: var(--ink); font-weight: 600; text-wrap: pretty; }
+    .rp-warn { font-size: 12.5px; line-height: 1.55; color: #b3261e; font-weight: 700; text-wrap: pretty; }
+    .rp-all { min-height: 44px; border-radius: 9999px; background: var(--ink); color: #fff; font-size: 13.5px; font-weight: 800; }
+    .rp-off { align-self: center; padding: 10px; font-size: 12.5px; font-weight: 700; color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+
+    #photo-viewer { position: fixed; inset: 0; z-index: 1800; background: #0b0d0f; display: flex; flex-direction: column; }
+    #photo-viewer.hidden { display: none; }
+    .pv-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; padding-top: max(12px, env(safe-area-inset-top)); color: #fff; }
+    .pv-top button { width: 40px; height: 40px; border-radius: 9999px; background: rgba(255,255,255,.12); color: #fff; font-weight: 800; }
+    #pv-count { font-size: 13.5px; font-weight: 800; }
+    .pv-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+    #pv-img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .pv-nav { position: absolute; top: 50%; translate: 0 -50%; width: 44px; height: 44px; border-radius: 9999px; background: rgba(255,255,255,.14); color: #fff; font-size: 20px; font-weight: 800; }
+    .pv-nav:disabled { opacity: 0; pointer-events: none; }
+    #pv-prev { left: 10px; } #pv-next { right: 10px; }
+    .pv-foot { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+    #pv-info { color: rgba(255,255,255,.8); font-size: 12.5px; font-weight: 600; }
+    .pv-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    #pv-slot { min-height: 42px; border-radius: 12px; background: rgba(255,255,255,.12); color: #fff; border: 0; padding: 0 10px; font-size: 13.5px; min-width: 0; }
+    #pv-slot option { color: #212529; }
+    #pv-hide { min-height: 42px; padding: 0 14px; border-radius: 12px; background: rgba(255,255,255,.12); color: #fff; font-size: 13px; font-weight: 800; }
   </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -2142,6 +2241,35 @@
   </div>
 </div>
 
+<!-- 남은 일정 정리 (못 간 곳 · 옮긴 일정 · AI 제안) -->
+<div id="replan-sheet" class="fixed inset-0 z-[1650] hidden" role="dialog" aria-modal="true" aria-labelledby="replan-title">
+  <div id="replan-backdrop" class="absolute inset-0 bg-slate-950/50"></div>
+  <div class="sheet-panel absolute left-1/2 -translate-x-1/2 bottom-0 w-full max-w-[480px] max-h-[88vh] bg-white rounded-t-3xl shadow-2xl flex flex-col">
+    <div class="sheet-head flex items-start justify-between gap-2 px-5 pt-5 pb-2">
+      <div class="min-w-0">
+        <div id="replan-title" class="text-[16px] font-extrabold text-slate-900">남은 일정 정리</div>
+        <div id="replan-sub" class="text-[12px] font-bold text-slate-500 mt-0.5"></div>
+      </div>
+      <button id="replan-close" type="button" class="w-8 h-8 rounded-full bg-slate-100 font-extrabold shrink-0" aria-label="닫기">✕</button>
+    </div>
+    <div id="replan-body" class="overflow-y-auto px-5 pb-6 pt-1"></div>
+  </div>
+</div>
+
+<!-- 일정 사진 크게 보기 -->
+<div id="photo-viewer" class="hidden" role="dialog" aria-modal="true" aria-label="사진 보기">
+  <div class="pv-top"><span id="pv-count"></span><button id="pv-close" type="button" aria-label="닫기">✕</button></div>
+  <div class="pv-stage">
+    <img id="pv-img" alt="">
+    <button id="pv-prev" type="button" class="pv-nav" aria-label="이전 사진">‹</button>
+    <button id="pv-next" type="button" class="pv-nav" aria-label="다음 사진">›</button>
+  </div>
+  <div class="pv-foot">
+    <div id="pv-info"></div>
+    <div class="pv-row"><select id="pv-slot" aria-label="붙일 일정"></select><button id="pv-hide" type="button">숨기기</button></div>
+  </div>
+</div>
+
 <div id="app-toast" class="opacity-0">알림 메시지</div>
 
 <script>
@@ -2912,7 +3040,8 @@
    *   { day, daySet:{title, badge} }                   날짜 제목 바꾸기
    *   { day, costIndex, cost } / { day, addCost }      비용 줄 바꾸기 / 추가
    *   at: '2026.11.04'                                 수정일 (없으면 SCHEDULE_UPDATED_AT) */
-  function getScheduleDay(dayNum) {
+  function getScheduleDay(dayNum) { const d = getScheduleDayBase(dayNum); return d ? applyTripOverlay(d) : d; }   // 실제 기록(옮긴 일정)을 덧씌운 결과
+  function getScheduleDayBase(dayNum) {
     const base = scheduleData.find(d => d.day === dayNum);
     if (!base) { reportDataIssue(`D${dayNum}: 원본 일정에 없는 날짜입니다`); return null; }
     const day = Object.assign({}, base, {
@@ -2974,7 +3103,11 @@
     });
     day.updated = updated;
     day.updatedAt = updatedAt;
-    day.slots = day.slots.map(sl => Object.assign({}, sl, { placeName: roomText(sl.placeName), desc: roomText(sl.desc) }));
+    const seen = {};
+    day.slots = day.slots.map(sl => {
+      const n = seen[sl.label] = (seen[sl.label] || 0) + 1;   // 기록 이름표: 날짜-칸이름 (같은 이름 칸이 또 있으면 #2…)
+      return Object.assign({}, sl, { placeName: roomText(sl.placeName), desc: roomText(sl.desc), logKey: `${day.day}-${sl.label}${n > 1 ? '#' + n : ''}` });
+    });
     return day;
   }
 
@@ -3155,6 +3288,7 @@
     body.innerHTML = src.innerHTML;
     const tips = body.querySelector('.slot-tips');
     if (tips) tips.classList.remove('hidden');
+    mountRecordPanel();
     const q = slot.mapQuery || slot.placeName;
     const go = document.getElementById('ps-go');
     go.href = gMapDirQuery(q);
@@ -3250,11 +3384,11 @@
 
         // 디자인 3단계: 사진 + 요약 (누르면 장소 화면) · 아래 slot-card는 그대로 두고 장소 화면에서 보여 줌
         return `
-          <div class="slot-item ${isNow ? 'is-now' : ''}" data-si="${si}">
+          <div class="slot-item ${isNow ? 'is-now' : ''} ${slotRowClass(slot)}" data-si="${si}">
             <button type="button" class="slot-row" onclick="openPlaceWithMorph(${data.day}, ${si})" aria-label="${escAttr(slot.placeName)} 자세히 보기">
               <span class="slot-thumb" data-pq="${escAttr(photoQ(slot.mapQuery || ''))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.5-7-11a7 7 0 0114 0c0 6.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
               <span class="slot-txt">
-                <span class="slot-meta"><span class="slot-tag ${slot.color}">${slot.label}${slot.time ? ` · ${slot.time}` : ''}</span>${isNow ? '<span class="slot-now">지금</span>' : ''}${isNext ? '<span class="slot-next">다음</span>' : ''}${tips.length ? `<span class="slot-count">꿀팁 ${tips.reduce((n, it) => n + it.tips.length, 0)}</span>` : ''}</span>
+                <span class="slot-meta"><span class="slot-tag ${slot.color}">${slot.label}${slot.time ? ` · ${slot.time}` : ''}</span>${isNow ? '<span class="slot-now">지금</span>' : ''}${isNext ? '<span class="slot-next">다음</span>' : ''}${tripBadges(slot)}${tips.length ? `<span class="slot-count">꿀팁 ${tips.reduce((n, it) => n + it.tips.length, 0)}</span>` : ''}</span>
                 <span class="slot-name">${slot.placeName}</span>
                 <span class="slot-desc">${slot.desc}</span>
                 ${slot.note ? `<span class="slot-note ${slot.note.startsWith('⚠️') ? 'is-warn' : ''}">${slot.note}</span>` : ''}
@@ -3305,6 +3439,8 @@
           </div>
 
           <div class="slots-wrap space-y-2.5">${slotsHtml}</div>
+          ${awaySlotsHtml(data)}
+          ${dayRecordHtml(data)}
           <div class="slot-photo-note">사진: Google 지도 · 장소를 누르면 사진 올린 사람과 자세한 안내가 보여요</div>
 
           <div class="flex flex-col gap-2.5">
@@ -3323,6 +3459,7 @@
     }
 
     loadSlotThumbs();
+    fillSignedImages(container);
     animateDayChange(prevDay, dayNum);
     updateDayCover();
     updateScheduleSideMap(dayNum);
@@ -3581,7 +3718,7 @@
     if (legQueue.length) setTimeout(pumpLegQueue, 1200);
   }
   function loadRoadLegs() {
-    fetch('/road-legs.json?v=202612131412').then(r => r.ok ? r.json() : {}).then(j => {
+    fetch('/road-legs.json?v=202612210633').then(r => r.ok ? r.json() : {}).then(j => {
       ROAD_LEGS = j || {};
       roadLegsLoaded = true;
       Object.keys(decodedLegs).forEach(k => delete decodedLegs[k]);
@@ -4523,6 +4660,775 @@
     renderExpenses();
   }
 
+  /* =====================================================================
+   * 실제 여행 기록 · 일정 사진 · 남은 일정 조정 (2026.12 추가)
+   *   원본 일정(scheduleData + SCHEDULE_UPDATES)은 그대로 두고, 서버 기록(trip_log)을 화면에서만 덧씌움
+   *   trip_log: 지우지 않고 쌓기만 함 — 같은 칸의 마지막 기록이 지금 상태 (되돌리기 = 이전 상태를 새로 기록)
+   *     kind 'status' : { status: done|skip|changed|null, time, memo }        가족 누구나
+   *     kind 'extra'  : { name, time, memo, removed }  (slot_key 'x-…')       가족 누구나
+   *     kind 'move'   : { toDay, toLabel, toTime, by, reason } | { drop } | { cancel }   담당자만 (서버가 담당자 코드 확인)
+   *   칸 이름표(logKey): 원래 날짜-칸이름 (예: '7-오후') — 다른 날로 옮겨도 같은 이름표를 씀
+   *   사진: 비공개 보관함 trip-photos (Edge Function trip-photo가 입장 코드 확인 후 올리기·보기 주소 발급)
+   * ===================================================================== */
+  const MY_NAME_KEY = 'hawaii_my_name', ADMIN_CODE_KEY = 'hawaii_admin_code';
+  const STATUS_INFO = {
+    done: { ic: '✅', t: '했음', cls: 'st-done' },
+    skip: { ic: '⏭', t: '건너뜀', cls: 'st-skip' },
+    changed: { ic: '🔁', t: '바뀜', cls: 'st-chg' }
+  };
+  const LABEL_COLOR = { '오전': 'bg-sky-100 text-sky-900', '점심': 'bg-emerald-100 text-emerald-900', '오후': 'bg-amber-100 text-amber-900', '저녁': 'bg-indigo-100 text-indigo-900' };
+  const MOVE_LABELS = ['오전', '점심', '오후', '저녁'];
+  let tripLog = [], tripPhotos = [];
+  const TRIP = { status: {}, hist: {}, move: {}, extras: {} };
+
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+  const myName = () => lsGet(MY_NAME_KEY);
+  const adminCode = () => lsGet(ADMIN_CODE_KEY);
+  const isManager = () => /^\d{4,8}$/.test(adminCode());
+
+  function rebuildTrip() {
+    TRIP.status = {}; TRIP.hist = {}; TRIP.move = {}; TRIP.extras = {};
+    tripLog.forEach(r => {
+      if (r.kind === 'status') TRIP.status[r.slot_key] = r;
+      else if (r.kind === 'move') TRIP.move[r.slot_key] = r;
+      else if (r.kind === 'extra') TRIP.extras[r.slot_key] = r;
+      if (r.kind !== 'extra') (TRIP.hist[r.slot_key] = TRIP.hist[r.slot_key] || []).push(r);
+    });
+  }
+  // 다른 날로 옮긴 뒤에는 옮기기 전 기록(건너뜀 등)을 지금 상태로 보지 않음
+  function statusOf(key) {
+    const r = TRIP.status[key];
+    if (!r || !r.data || !STATUS_INFO[r.data.status]) return null;
+    const mv = TRIP.move[key];
+    if (mv && mv.data && !mv.data.cancel && mv.id > r.id) return null;
+    return r.data;
+  }
+  function activeMove(key) { const r = TRIP.move[key]; if (!r || !r.data || r.data.cancel) return null; return r.data; }
+  function photosFor(key) { return tripPhotos.filter(p => p.slot_key === key); }
+  function photosOfDay(day) { return tripPhotos.filter(p => p.day === day); }
+  function extrasOfDay(day) {
+    return Object.values(TRIP.extras).filter(r => r.day === day && r.data && !r.data.removed)
+      .sort((a, b) => (timeToMin(a.data.time) ?? 9999) - (timeToMin(b.data.time) ?? 9999) || a.id - b.id);
+  }
+
+  // ---- 여행 단계: 출발 전 / 여행 중 / 다녀온 뒤 ----
+  function tripPhase() {
+    const n = hawaiiNowParts();
+    if (!n) return 'before';
+    if (tripTodayDay()) return 'during';
+    if (n.year > TRIP_YEAR) return 'after';
+    if (n.year < TRIP_YEAR) return 'before';
+    const [m, d] = n.md.split('/').map(Number);
+    return (m > 2 || (m === 2 && d > 28)) ? 'after' : 'before';
+  }
+  function canRecord(day) {
+    const ph = tripPhase();
+    if (ph === 'after') return true;
+    if (ph === 'during') return day <= tripTodayDay();
+    return false;
+  }
+  function planStartDay() { const ph = tripPhase(); return ph === 'during' ? tripTodayDay() : 1; }
+
+  // ---- 화면에 덧씌우기: 옮긴 일정 · 뺀 일정 ----
+  function slotMinute(sl, prev) {
+    if (sl.startMin != null) return sl.startMin;
+    if (SLOT_DEFAULT_MIN[sl.label] != null) return SLOT_DEFAULT_MIN[sl.label];
+    return prev;
+  }
+  function applyTripOverlay(day) {
+    if (!Object.keys(TRIP.move).length) return day;
+    let changed = false;
+    const slots = [], away = [];
+    day.slots.forEach(sl => {
+      const mv = activeMove(sl.logKey);
+      if (mv && (mv.drop || mv.toDay !== day.day)) { away.push(Object.assign({}, sl, { away: mv })); changed = true; return; }
+      if (mv && mv.toDay === day.day) {
+        slots.push(Object.assign({}, sl, { label: mv.toLabel || sl.label, color: LABEL_COLOR[mv.toLabel] || sl.color, time: mv.toTime || null, startMin: timeToMin(mv.toTime), moved: true }));
+        changed = true; return;
+      }
+      slots.push(sl);
+    });
+    Object.keys(TRIP.move).forEach(key => {
+      const mv = activeMove(key);
+      if (!mv || mv.drop || mv.toDay !== day.day) return;
+      const fromDay = parseInt(key, 10);
+      if (fromDay === day.day) return;
+      const src = getScheduleDayBase(fromDay);
+      const sl = src && src.slots.find(s => s.logKey === key);
+      if (!sl) return;
+      slots.push(Object.assign({}, sl, { label: mv.toLabel || sl.label, color: LABEL_COLOR[mv.toLabel] || sl.color, time: mv.toTime || null, startMin: timeToMin(mv.toTime), movedFrom: fromDay }));
+      changed = true;
+    });
+    if (!changed) return day;
+    let prev = 0;
+    const keyed = slots.map((sl, i) => { prev = slotMinute(sl, prev); return { sl, i, m: prev }; });
+    keyed.sort((a, b) => a.m - b.m || a.i - b.i);
+    return Object.assign({}, day, { slots: keyed.map(k => k.sl), awaySlots: away });
+  }
+
+  // 예약·시간이 정해진 일정은 옮기지 않음 (첫날·마지막 날도)
+  function lockedPlaceIds() {
+    const skip = new Set(['hgvc', 'icn_valet', 'charleys', 'hnl', 'car_return']);
+    return new Set(getReservations().filter(r => !/예약 없음/.test(r.lead) && !skip.has(r.place)).map(r => r.place));
+  }
+  function isLockedSlot(dayNum, sl) {
+    if (dayNum === 1 || dayNum === TOTAL_DAYS) return true;
+    const st = statusOf(sl.logKey);
+    if (st && st.status === 'done') return true;
+    const locked = lockedPlaceIds();
+    return (sl.placeIds || []).some(id => locked.has(id));
+  }
+  function findSlotAnywhere(key) {
+    const fromDay = parseInt(key, 10);
+    const base = getScheduleDayBase(fromDay);
+    const sl = base && base.slots.find(s => s.logKey === key);
+    return sl ? { fromDay, base, sl } : null;
+  }
+  // 못 간 곳: 건너뜀으로 기록됐고 아직 다른 날로 옮기거나 빼지 않은 일정
+  function pendingItems() {
+    return Object.keys(TRIP.status).filter(k => { const s = statusOf(k); return s && s.status === 'skip' && !activeMove(k); })
+      .map(k => { const f = findSlotAnywhere(k); return f ? Object.assign({ key: k, memo: statusOf(k).memo || '' }, f) : null; })
+      .filter(Boolean).sort((a, b) => a.fromDay - b.fromDay);
+  }
+  function movedItems() {
+    return Object.keys(TRIP.move).filter(k => activeMove(k)).map(k => { const f = findSlotAnywhere(k); return f ? Object.assign({ key: k, mv: activeMove(k) }, f) : null; })
+      .filter(Boolean).sort((a, b) => a.fromDay - b.fromDay);
+  }
+
+  // ---- 서버 ----
+  async function loadTrip() {
+    if (!sb) return;
+    const code = readSavedCode();
+    if (!/^\d{6}$/.test(code)) return;
+    const [a, b] = await Promise.all([sb.rpc('list_trip_log', { p_code: code }), sb.rpc('list_trip_photos', { p_code: code })]);
+    if (a.error || b.error) return;
+    tripLog = a.data || [];
+    tripPhotos = b.data || [];
+    rebuildTrip();
+    refreshTripViews();
+  }
+  async function addTripLog(day, key, kind, data) {
+    const code = readSavedCode();
+    if (!sb || !/^\d{6}$/.test(code)) { showEntryGate('입장 코드를 다시 넣어 주세요.'); return false; }
+    const { data: id, error } = await sb.rpc('add_trip_log', { p_code: code, p_day: day, p_slot: key, p_kind: kind, p_data: data, p_author: myName(), p_admin: kind === 'move' ? adminCode() : null });
+    if (error) {
+      if (error.code === 'P0403' || /admin_required/.test(error.message || '')) { lsSet(ADMIN_CODE_KEY, ''); showToast('담당자 코드가 맞지 않아요. 다시 넣어 주세요.'); refreshTripViews(); return false; }
+      showToast(isCodeLocked(error) ? CODE_LOCK_MSG : '저장하지 못했어요. 인터넷 연결을 확인해 주세요.');
+      return false;
+    }
+    if (id == null) { clearCode(); showEntryGate('입장 코드가 바뀌었어요. 새 코드를 넣어 주세요.'); return false; }
+    tripLog.push({ id, day, slot_key: key, kind, data, author: myName(), created_at: new Date().toISOString() });
+    rebuildTrip();
+    refreshTripViews();
+    return true;
+  }
+
+  // 화면 다시 그리기 — 입력 중인 칸이 있으면 그 패널은 건드리지 않음
+  let tripRefreshPending = false;
+  function refreshTripViews() {
+    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('.rec-panel, .rec-card, #replan-sheet') && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (typing) { tripRefreshPending = true; return; }
+    tripRefreshPending = false;
+    if (currentTab === 'tab-schedule' && !scheduleAll) {
+      const y = window.scrollY;
+      updateDayView(currentDayIndex);
+      window.scrollTo(0, y);
+    }
+    const sheet = document.getElementById('place-sheet');
+    if (sheet && !sheet.classList.contains('hidden') && sheet._cur) mountRecordPanel();
+    const rs = document.getElementById('replan-sheet');
+    if (rs && !rs.classList.contains('hidden')) renderReplanSheet();
+  }
+  document.addEventListener('focusout', () => setTimeout(() => { if (tripRefreshPending) refreshTripViews(); }, 300));
+
+  function fmtWhen(iso) {
+    try {
+      const p = new Intl.DateTimeFormat('en-US', { timeZone: TRIP_TZ, month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso));
+      const g = t => (p.find(x => x.type === t) || {}).value;
+      return `${g('month')}/${g('day')} ${g('hour')}:${g('minute')}`;
+    } catch (e) { return ''; }
+  }
+  function statusLine(d) {
+    if (!d) return '';
+    if (d.cancel) return '↩ 원래 자리로';
+    if (d.drop) return '✕ 이번 여행에서 뺌';
+    if (d.toDay) return `📅 D${d.toDay} ${d.toLabel || ''}${d.toTime ? ' ' + d.toTime : ''}로 옮김${d.by === 'ai' ? ' (AI 제안)' : ''}`;
+    const s = STATUS_INFO[d.status];
+    return (s ? `${s.ic} ${s.t}` : '기록 지움') + (d.time ? ` · ${d.time}` : '');
+  }
+
+  // ---- 일정 줄 표시 (updateDayView에서 부름) ----
+  function tripBadges(slot) {
+    const st = statusOf(slot.logKey);
+    const n = photosFor(slot.logKey).length;
+    let h = '';
+    if (slot.movedFrom) h += `<span class="slot-moved">↪ D${slot.movedFrom}에서</span>`;
+    if (st) h += `<span class="slot-st ${STATUS_INFO[st.status].cls}">${STATUS_INFO[st.status].ic} ${STATUS_INFO[st.status].t}${st.time ? ' ' + esc(st.time) : ''}</span>`;
+    if (n) h += `<span class="slot-ph">📷 ${n}</span>`;
+    return h;
+  }
+  function slotRowClass(slot) { const st = statusOf(slot.logKey); return st && st.status === 'skip' ? 'is-skip' : ''; }
+  function awaySlotsHtml(day) {
+    if (!day.awaySlots || !day.awaySlots.length) return '';
+    return `<div class="away-list">${day.awaySlots.map(sl => `
+      <button type="button" class="away-row" onclick="openReplanSheet()">
+        <span class="away-ic">${sl.away.drop ? '✕' : '↪'}</span>
+        <span class="away-txt"><b>${esc(sl.placeName)}</b><span>${sl.away.drop ? '이번 여행에서 뺐어요' : `D${sl.away.toDay} ${esc(sl.away.toLabel || '')}${sl.away.toTime ? ' ' + esc(sl.away.toTime) : ''}로 옮겼어요`}</span></span>
+      </button>`).join('')}</div>`;
+  }
+
+  // 그날 '실제 기록' 카드 — 들른 곳 · 사진 · 남은 일정 정리
+  function dayRecordHtml(day) {
+    const rec = canRecord(day.day);
+    const extras = extrasOfDay(day.day);
+    const photos = photosOfDay(day.day);
+    const done = day.slots.filter(s => (statusOf(s.logKey) || {}).status === 'done').length;
+    const skip = day.slots.filter(s => (statusOf(s.logKey) || {}).status === 'skip').length;
+    const pend = pendingItems().length;
+    const showPlan = tripPhase() !== 'before' || isManager() || pend;
+    if (!rec && !extras.length && !photos.length) {
+      return showPlan ? `<button type="button" class="rec-plan-btn" onclick="openReplanSheet()">🧭 남은 일정 정리${pend ? ` · 못 간 곳 ${pend}` : ''}<span>›</span></button>` : '';
+    }
+    const shown = photos.slice(0, 8);
+    return `
+      <section class="rec-card" data-recday="${day.day}">
+        <div class="rec-h">
+          <span class="rec-title">실제 기록</span>
+          <span class="rec-sum">${[done ? `✅ ${done}` : '', skip ? `⏭ ${skip}` : '', photos.length ? `📷 ${photos.length}` : ''].filter(Boolean).join('<i class="rec-dot"></i>') || '일정을 누르면 기록할 수 있어요'}</span>
+        </div>
+        ${extras.length ? `<div class="rec-extras">${extras.map(r => `
+          <div class="rec-extra">
+            <span class="rec-extra-t">${r.data.time ? esc(r.data.time) : '+'}</span>
+            <span class="rec-extra-n"><b>${esc(r.data.name)}</b>${r.data.memo ? `<span>${esc(r.data.memo)}</span>` : ''}</span>
+            ${rec ? `<button type="button" class="rec-x" aria-label="들른 곳 지우기" onclick="removeExtra(${day.day}, '${escAttr(r.slot_key)}')">✕</button>` : ''}
+          </div>`).join('')}</div>` : ''}
+        ${shown.length ? `<div class="rec-grid">${shown.map((p, i) => `
+          <button type="button" class="rec-ph" onclick="openPhotoViewer(${day.day}, null, ${p.id})" aria-label="사진 크게 보기"><img data-sp="${escAttr(p.thumb_path)}" alt="">${i === 7 && photos.length > 8 ? `<span class="rec-more">+${photos.length - 8}</span>` : ''}</button>`).join('')}</div>` : ''}
+        ${rec ? `
+        <div class="rec-actions">
+          <button type="button" class="rec-btn" onclick="pickTripPhotos(${day.day}, null)">📷 사진 올리기</button>
+          <button type="button" class="rec-btn" onclick="toggleExtraForm(this)">＋ 들른 곳</button>
+          <a class="rec-btn" href="${escAttr(GOOGLE_PHOTOS_ALBUM_URL)}" target="_blank" rel="noopener noreferrer">원본 앨범 ↗</a>
+        </div>
+        <form class="rec-extra-form hidden" onsubmit="submitExtra(event, ${day.day})">
+          <input name="name" maxlength="40" placeholder="어디에 들렀나요? (예: ABC 스토어)" required>
+          <div class="rec-row2"><input name="time" type="time" aria-label="시간"><input name="memo" maxlength="80" placeholder="메모 (선택)"></div>
+          <button type="submit" class="rec-save">추가</button>
+        </form>` : ''}
+        ${showPlan ? `<button type="button" class="rec-plan-btn" onclick="openReplanSheet()">🧭 남은 일정 정리${pend ? ` · 못 간 곳 ${pend}` : ''}<span>›</span></button>` : ''}
+      </section>`;
+  }
+  function toggleExtraForm(btn) {
+    const f = btn.closest('.rec-card').querySelector('.rec-extra-form');
+    f.classList.toggle('hidden');
+    if (!f.classList.contains('hidden')) f.querySelector('input[name=name]').focus();
+  }
+  async function submitExtra(ev, day) {
+    ev.preventDefault();
+    if (!ensureName()) return;
+    const f = ev.target;
+    const name = f.name.value.trim();
+    if (!name) return;
+    f.querySelector('button').disabled = true;
+    const data = { name, time: f.time.value || null, memo: f.memo.value.trim() };
+    if (document.activeElement) document.activeElement.blur();
+    const ok = await addTripLog(day, 'x-' + Date.now().toString(36), 'extra', data);
+    f.querySelector('button').disabled = false;
+    if (ok) { f.reset(); f.classList.add('hidden'); showToast('들른 곳을 기록했어요'); refreshTripViews(); }
+  }
+  async function removeExtra(day, key) {
+    const r = TRIP.extras[key];
+    if (!r || !confirm(`'${r.data.name}' 기록을 지울까요?`)) return;
+    await addTripLog(day, key, 'extra', Object.assign({}, r.data, { removed: true }));
+  }
+
+  // 기록하는 사람 이름 (이 휴대폰에만 저장)
+  function ensureName() {
+    if (myName()) return true;
+    const n = (prompt('기록에 남길 이름(또는 별명)을 알려 주세요. 이 휴대폰에만 저장돼요.') || '').trim().slice(0, 20);
+    if (!n) return false;
+    lsSet(MY_NAME_KEY, n);
+    return true;
+  }
+
+  // ---- 장소 화면 안 '실제 기록' 패널 ----
+  function mountRecordPanel() {
+    const sheet = document.getElementById('place-sheet');
+    const cur = sheet && sheet._cur;
+    if (!cur) return;
+    const day = getScheduleDay(cur.day);
+    const slot = day && day.slots[cur.si];
+    const body = document.getElementById('ps-content');
+    if (!slot || !body) return;
+    let panel = body.querySelector('.rec-panel');
+    if (!panel) { panel = document.createElement('section'); panel.className = 'rec-panel'; body.appendChild(panel); }
+    panel.innerHTML = recordPanelHtml(day, slot);
+    fillSignedImages(panel);
+  }
+  function recordPanelHtml(day, slot) {
+    const key = slot.logKey;
+    const rec = canRecord(day.day);
+    const st = statusOf(key);
+    const photos = photosFor(key);
+    const hist = (TRIP.hist[key] || []).slice(-5).reverse();
+    const mv = activeMove(key);
+    const locked = isLockedSlot(day.day, slot);
+    if (!rec && !photos.length && !hist.length && !(isManager() && !locked)) {
+      return `<div class="rec-soon">여행 날짜가 되면 여기서 <b>했음 · 건너뜀</b>을 기록하고 사진을 올릴 수 있어요</div>`;
+    }
+    const btn = s => `<button type="button" class="rec-st ${STATUS_INFO[s].cls} ${st && st.status === s ? 'on' : ''}" onclick="setSlotStatus(${day.day}, '${escAttr(key)}', '${s}')" ${rec ? '' : 'disabled'}>${STATUS_INFO[s].ic} ${STATUS_INFO[s].t}</button>`;
+    return `
+      <div class="rec-h"><span class="rec-title">실제 기록</span>${slot.movedFrom ? `<span class="rec-sum">↪ D${slot.movedFrom}에서 옮긴 일정</span>` : ''}</div>
+      ${rec ? `
+      <div class="rec-sts">${btn('done')}${btn('skip')}${btn('changed')}</div>
+      <form class="rec-form" onsubmit="saveSlotNote(event, ${day.day}, '${escAttr(key)}')">
+        <div class="rec-row2">
+          <input name="time" type="time" value="${escAttr((st && st.time) || '')}" aria-label="실제 시간">
+          <input name="memo" maxlength="120" value="${escAttr((st && st.memo) || '')}" placeholder="메모 (선택)">
+        </div>
+        <button type="submit" class="rec-save">시간·메모 저장</button>
+      </form>` : ''}
+      <div class="rec-photos">
+        ${photos.map(p => `<button type="button" class="rec-ph" onclick="openPhotoViewer(${day.day}, '${escAttr(key)}', ${p.id})" aria-label="사진 크게 보기"><img data-sp="${escAttr(p.thumb_path)}" alt=""></button>`).join('')}
+        ${rec ? `<button type="button" class="rec-ph rec-ph-add" onclick="pickTripPhotos(${day.day}, '${escAttr(key)}')">＋<span>사진</span></button>` : ''}
+      </div>
+      ${isManager() && !locked && tripPhase() !== 'after' ? `
+      <div class="rec-mgr">
+        <button type="button" class="rec-btn" onclick="openMoveForm(this, '${escAttr(key)}')">📅 다른 날로 옮기기</button>
+        ${mv ? `<button type="button" class="rec-btn" onclick="undoMove('${escAttr(key)}')">↩ 원래 자리로</button>` : `<button type="button" class="rec-btn" onclick="dropSlot('${escAttr(key)}')">✕ 이번 여행에서 빼기</button>`}
+      </div>` : ''}
+      ${locked && isManager() && day.day !== 1 && day.day !== TOTAL_DAYS ? `<div class="rec-note">🔒 예약·완료된 일정이라 옮길 수 없어요</div>` : ''}
+      ${hist.length ? `<div class="rec-hist">
+        ${hist.map((r, i) => `<div class="rec-hist-i"><span>${esc(r.author || '가족')} · ${fmtWhen(r.created_at)}</span><span>${esc(statusLine(r.data))}${r.data && r.data.memo ? ' · ' + esc(r.data.memo) : ''}</span>${i === 0 && r.kind === 'status' && rec ? `<button type="button" onclick="undoStatus(${day.day}, '${escAttr(key)}')">되돌리기</button>` : ''}</div>`).join('')}
+      </div>` : ''}`;
+  }
+  async function setSlotStatus(day, key, s) {
+    if (!ensureName()) return;
+    const cur = statusOf(key);
+    const next = cur && cur.status === s ? null : s;   // 같은 버튼을 다시 누르면 지움
+    const data = Object.assign({}, cur || {}, { status: next });
+    if (next && !data.time) { const n = hawaiiNowParts(); if (n && tripTodayDay() === day) data.time = `${String(Math.floor(n.min / 60)).padStart(2, '0')}:${String(n.min % 60).padStart(2, '0')}`; }
+    if (await addTripLog(day, key, 'status', data) && next === 'skip') showToast('못 간 곳에 모아 둘게요 · 남은 일정 정리에서 다시 넣을 수 있어요');
+  }
+  async function saveSlotNote(ev, day, key) {
+    ev.preventDefault();
+    if (!ensureName()) return;
+    const f = ev.target;
+    const cur = statusOf(key) || { status: null };
+    const patch = { time: f.time.value || null, memo: f.memo.value.trim() };
+    if (document.activeElement) document.activeElement.blur();
+    if (await addTripLog(day, key, 'status', Object.assign({}, cur, patch))) { showToast('저장했어요'); refreshTripViews(); }
+  }
+  async function undoStatus(day, key) {
+    const rows = (TRIP.hist[key] || []).filter(r => r.kind === 'status');
+    if (!rows.length) return;
+    const prev = rows.length > 1 ? rows[rows.length - 2].data : { status: null };
+    if (!ensureName()) return;
+    if (await addTripLog(day, key, 'status', Object.assign({}, prev))) showToast('이전 기록으로 되돌렸어요');
+  }
+
+  // ---- 담당자: 옮기기 · 빼기 · 되돌리기 ----
+  function moveTargetDays() {
+    const start = planStartDay();
+    const out = [];
+    for (let d = start; d < TOTAL_DAYS; d++) if (d > 1) out.push(d);
+    return out;
+  }
+  function openMoveForm(btn, key) {
+    const host = btn.closest('.rec-mgr, .rp-item');
+    let f = host.querySelector('.mv-form');
+    if (f) { f.remove(); return; }
+    const f0 = findSlotAnywhere(key);
+    f = document.createElement('form');
+    f.className = 'mv-form';
+    f.innerHTML = `
+      <select name="day" aria-label="날짜">${moveTargetDays().map(d => { const x = getScheduleDayBase(d); return `<option value="${d}">D${d} · ${esc(x.date)}</option>`; }).join('')}</select>
+      <select name="label" aria-label="칸">${MOVE_LABELS.map(l => `<option ${f0 && f0.sl.label === l ? 'selected' : ''}>${l}</option>`).join('')}</select>
+      <input name="time" type="time" aria-label="시간 (선택)">
+      <button type="submit" class="rec-save">옮기기</button>`;
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const ok = await applyMove(key, { toDay: +f.day.value, toLabel: f.label.value, toTime: f.time.value || null, by: 'manual' });
+      if (ok) showToast(`D${f.day.value}로 옮겼어요`);
+    });
+    host.appendChild(f);
+  }
+  async function applyMove(key, data) {
+    if (!isManager()) { showToast('담당자 모드에서만 옮길 수 있어요'); return false; }
+    if (!ensureName()) return false;
+    return addTripLog(parseInt(key, 10), key, 'move', data);
+  }
+  async function dropSlot(key) {
+    const f = findSlotAnywhere(key);
+    if (!f || !confirm(`'${f.sl.placeName}'을(를) 이번 여행 일정에서 뺄까요? (나중에 되돌릴 수 있어요)`)) return;
+    if (await applyMove(key, { drop: true, by: 'manual' })) showToast('일정에서 뺐어요');
+  }
+  async function undoMove(key) {
+    if (await applyMove(key, { cancel: true })) showToast('원래 자리로 되돌렸어요');
+  }
+
+  // ---- 남은 일정 정리 화면 (못 간 곳 · 옮긴 일정 · AI 제안) ----
+  let replanResult = null, replanBusy = false;
+  function openReplanSheet() {
+    const sheet = document.getElementById('replan-sheet');
+    if (!sheet) return;
+    renderReplanSheet();
+    sheetOpened(sheet);
+    sheet.classList.remove('hidden');
+    navPush({ overlay: 'replan' });
+    document.body.style.overflow = 'hidden';
+  }
+  function hideReplanSheet() {
+    const sheet = document.getElementById('replan-sheet');
+    if (!sheet || sheet.classList.contains('hidden')) return;
+    sheetClose(sheet, sheet.querySelector('.sheet-panel'));
+    document.body.style.overflow = '';
+  }
+  function closeReplanSheet() { if (history.state && history.state.overlay === 'replan') history.back(); else hideReplanSheet(); }
+
+  function itemLine(it) {
+    return `<b>${esc(it.sl.placeName)}</b><span>원래 D${it.fromDay} ${esc(it.base.date)} · ${esc(it.sl.label)}${it.memo ? ' · ' + esc(it.memo) : ''}</span>`;
+  }
+  function renderReplanSheet() {
+    const body = document.getElementById('replan-body');
+    const sub = document.getElementById('replan-sub');
+    if (!body) return;
+    const mgr = isManager();
+    sub.textContent = mgr ? `담당자 모드 · ${myName() || '이름 없음'}` : '보기 전용 · 일정 조정은 담당자가 해요';
+    const pend = pendingItems();
+    const moved = movedItems();
+    const ph = tripPhase();
+    let h = '';
+    if (!mgr) {
+      h += `<form class="rp-admin" onsubmit="enterAdmin(event)">
+        <div class="rp-h">담당자 모드</div>
+        <div class="rec-row2"><input name="code" inputmode="numeric" maxlength="8" placeholder="담당자 코드" autocomplete="off"><button type="submit" class="rec-save">켜기</button></div>
+      </form>`;
+    }
+    h += `<div class="rp-h">못 간 곳 <span>${pend.length}</span></div>`;
+    h += pend.length ? pend.map(it => `
+      <div class="rp-item">
+        <div class="rp-txt">${itemLine(it)}</div>
+        ${mgr && ph !== 'after' ? `<div class="rp-acts"><button type="button" class="rec-btn" onclick="openMoveForm(this, '${escAttr(it.key)}')">📅 다른 날로</button><button type="button" class="rec-btn" onclick="dropSlot('${escAttr(it.key)}')">✕ 빼기</button></div>` : ''}
+      </div>`).join('') : `<div class="rp-empty">${ph === 'before' ? '여행 중에 ⏭ 건너뜀으로 기록한 일정이 여기 모여요' : '못 간 곳이 없어요 👍'}</div>`;
+    if (moved.length) {
+      h += `<div class="rp-h">옮기거나 뺀 일정 <span>${moved.length}</span></div>`;
+      h += moved.map(it => `
+        <div class="rp-item">
+          <div class="rp-txt"><b>${esc(it.sl.placeName)}</b><span>D${it.fromDay} ${esc(it.sl.label)} → ${it.mv.drop ? '이번 여행에서 뺌' : `D${it.mv.toDay} ${esc(it.mv.toLabel || '')}${it.mv.toTime ? ' ' + esc(it.mv.toTime) : ''}`}${it.mv.by === 'ai' ? ' · AI 제안' : ''}</span></div>
+          ${mgr ? `<div class="rp-acts"><button type="button" class="rec-btn" onclick="undoMove('${escAttr(it.key)}')">↩ 되돌리기</button></div>` : ''}
+        </div>`).join('');
+    }
+    if (mgr && ph !== 'after') {
+      h += `<div class="rp-h">AI 재조정 제안</div>
+        <p class="rp-desc">못 간 곳과 남은 일정, 예약으로 고정된 일정·휴무일을 보고 Claude가 다시 짜 줘요. 적용은 하나씩 골라서 해요.</p>
+        <button type="button" class="rp-ai" onclick="runReplan()" ${replanBusy ? 'disabled' : ''}>${replanBusy ? '제안 만드는 중… (10~30초)' : '🤖 남은 일정 다시 짜기'}</button>`;
+      if (replanResult) h += replanResultHtml(replanResult);
+      h += `<button type="button" class="rp-off" onclick="leaveAdmin()">담당자 모드 끄기</button>`;
+    }
+    body.innerHTML = h;
+  }
+  function replanResultHtml(r) {
+    const name = key => { const f = findSlotAnywhere(key); return f ? esc(f.sl.placeName) : esc(key); };
+    let h = `<div class="rp-ai-res">`;
+    if (r.summary) h += `<p class="rp-sum">${esc(r.summary)}</p>`;
+    (r.warnings || []).forEach(w => { h += `<p class="rp-warn">⚠️ ${esc(w)}</p>`; });
+    (r.moves || []).forEach((m, i) => {
+      const done = (activeMove(m.key) || {}).toDay === m.toDay;
+      h += `<div class="rp-sug"><div class="rp-txt"><b>${name(m.key)}</b><span>D${m.fromDay} → D${m.toDay} ${esc(m.toLabel)}${m.toTime ? ' ' + esc(m.toTime) : ''}</span><span class="rp-why">${esc(m.reason)}</span></div>
+        <button type="button" class="rec-save" ${done ? 'disabled' : ''} onclick="applySuggestion('m', ${i})">${done ? '적용됨' : '적용'}</button></div>`;
+    });
+    (r.drops || []).forEach((d, i) => {
+      const done = !!(activeMove(d.key) || {}).drop;
+      h += `<div class="rp-sug"><div class="rp-txt"><b>${name(d.key)}</b><span>이번 여행에서 빼기</span><span class="rp-why">${esc(d.reason)}</span></div>
+        <button type="button" class="rec-save" ${done ? 'disabled' : ''} onclick="applySuggestion('d', ${i})">${done ? '적용됨' : '적용'}</button></div>`;
+    });
+    if (!(r.moves || []).length && !(r.drops || []).length) h += `<p class="rp-empty">바꿀 제안이 없어요. 지금 일정 그대로 가도 괜찮아요.</p>`;
+    else h += `<button type="button" class="rp-all" onclick="applyAllSuggestions()">제안 모두 적용</button>`;
+    return h + `</div>`;
+  }
+  async function applySuggestion(kind, i) {
+    const r = replanResult;
+    if (!r) return;
+    if (kind === 'm') { const m = r.moves[i]; await applyMove(m.key, { toDay: m.toDay, toLabel: m.toLabel, toTime: m.toTime, by: 'ai', reason: m.reason }); }
+    else { const d = r.drops[i]; await applyMove(d.key, { drop: true, by: 'ai', reason: d.reason }); }
+  }
+  async function applyAllSuggestions() {
+    const r = replanResult;
+    if (!r || !confirm('제안을 모두 적용할까요? (하나씩 되돌릴 수 있어요)')) return;
+    for (let i = 0; i < (r.moves || []).length; i++) if ((activeMove(r.moves[i].key) || {}).toDay !== r.moves[i].toDay) await applySuggestion('m', i);
+    for (let i = 0; i < (r.drops || []).length; i++) if (!(activeMove(r.drops[i].key) || {}).drop) await applySuggestion('d', i);
+    showToast('제안을 적용했어요');
+  }
+  function buildReplanInput() {
+    const start = planStartDay();
+    const days = [];
+    for (let d = start; d <= TOTAL_DAYS; d++) {
+      const day = getScheduleDay(d);
+      if (!day) continue;
+      days.push({ day: d, date: day.date, title: day.title.replace(/^Day \d+ · /, ''),
+        slots: day.slots.map(sl => ({ key: sl.logKey, label: sl.label, time: sl.time || null, place: sl.placeName, desc: String(sl.desc || '').replace(/<[^>]+>/g, ''), locked: isLockedSlot(d, sl), status: (statusOf(sl.logKey) || {}).status || null })) });
+    }
+    const pending = pendingItems().map(it => ({ key: it.key, fromDay: it.fromDay, label: it.sl.label, place: it.sl.placeName, desc: String(it.sl.desc || '').replace(/<[^>]+>/g, ''), memo: it.memo }));
+    return { today: tripTodayDay() || null, days, pending };
+  }
+  async function runReplan() {
+    if (replanBusy) return;
+    replanBusy = true; replanResult = null; renderReplanSheet();
+    try {
+      const r = await fetch('/api/replan', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ code: readSavedCode(), admin: adminCode() }, buildReplanInput())) });
+      if (r.status === 403) { lsSet(ADMIN_CODE_KEY, ''); showToast('담당자 코드가 맞지 않아요'); }
+      else if (r.status === 429) showToast('잠시 후 다시 해 주세요');
+      else if (!r.ok) showToast('제안을 만들지 못했어요. 잠시 후 다시 해 주세요');
+      else replanResult = await r.json();
+    } catch (e) { showToast('인터넷 연결을 확인해 주세요'); }
+    replanBusy = false;
+    renderReplanSheet();
+  }
+  async function enterAdmin(ev) {
+    ev.preventDefault();
+    const v = ev.target.code.value.replace(/\D/g, '');
+    if (!v) return;
+    const { data: ok, error } = await sb.rpc('check_admin_code', { p_code: readSavedCode(), p_admin: v });
+    if (error) { showToast(isCodeLocked(error) ? CODE_LOCK_MSG : '확인하지 못했어요'); return; }
+    if (!ok) { showToast('담당자 코드가 맞지 않아요'); return; }
+    lsSet(ADMIN_CODE_KEY, v);
+    ensureName();
+    showToast('담당자 모드를 켰어요');
+    refreshTripViews();
+  }
+  function leaveAdmin() { lsSet(ADMIN_CODE_KEY, ''); replanResult = null; refreshTripViews(); }
+
+  // ---- 사진: 촬영 시각·위치 읽기 (EXIF) ----
+  function parseExif(buf) {
+    try {
+      const v = new DataView(buf);
+      if (v.getUint16(0) !== 0xFFD8) return null;
+      let o = 2;
+      while (o + 10 < v.byteLength) {
+        const m = v.getUint16(o);
+        if ((m & 0xFF00) !== 0xFF00 || m === 0xFFDA) break;
+        const len = v.getUint16(o + 2);
+        if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) return readTiff(v, o + 10);
+        o += 2 + len;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function readTiff(v, t) {
+    const le = v.getUint16(t) === 0x4949;
+    const u16 = p => v.getUint16(p, le), u32 = p => v.getUint32(p, le);
+    const tags = ifd => { const n = u16(ifd), r = {}; for (let i = 0; i < n; i++) { const e = ifd + 2 + i * 12; r[u16(e)] = { count: u32(e + 4), off: e + 8 }; } return r; };
+    const str = e => { const p = e.count > 4 ? t + u32(e.off) : e.off; let s = ''; for (let i = 0; i < e.count - 1; i++) s += String.fromCharCode(v.getUint8(p + i)); return s; };
+    const rat = p => u32(p) / u32(p + 4);
+    const out = {};
+    const t0 = tags(t + u32(t + 4));
+    if (t0[0x8769]) { const ex = tags(t + u32(t0[0x8769].off)); if (ex[0x9003]) out.dt = str(ex[0x9003]); if (ex[0x9011]) out.off = str(ex[0x9011]); }
+    if (!out.dt && t0[0x0132]) out.dt = str(t0[0x0132]);
+    if (t0[0x8825]) {
+      const g = tags(t + u32(t0[0x8825].off));
+      if (g[2] && g[4]) {
+        const la = t + u32(g[2].off), lo = t + u32(g[4].off);
+        let lat = rat(la) + rat(la + 8) / 60 + rat(la + 16) / 3600, lng = rat(lo) + rat(lo + 8) / 60 + rat(lo + 16) / 3600;
+        if (g[1] && String.fromCharCode(v.getUint8(g[1].off)) === 'S') lat = -lat;
+        if (g[3] && String.fromCharCode(v.getUint8(g[3].off)) === 'W') lng = -lng;
+        if (isFinite(lat) && isFinite(lng) && (lat || lng)) { out.lat = lat; out.lng = lng; }
+      }
+    }
+    return out;
+  }
+  function exifDate(ex) {
+    const m = ex && /^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/.exec(ex.dt || '');
+    if (!m) return null;
+    const off = /^[+-]\d{2}:\d{2}$/.test(ex.off || '') ? ex.off : '-10:00';   // 시간대가 없으면 하와이 시간으로 봄
+    const d = new Date(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${off}`);
+    return isNaN(d) ? null : d;
+  }
+  function hstParts(date) {
+    const p = new Intl.DateTimeFormat('en-US', { timeZone: TRIP_TZ, year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(date);
+    const g = t => +(p.find(x => x.type === t) || {}).value;
+    return { year: g('year'), md: `${g('month')}/${g('day')}`, min: g('hour') * 60 + g('minute') };
+  }
+  function distM(a, b, c, d) {
+    const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) / 2 * r), y = (c - a) * r;
+    return Math.sqrt(x * x + y * y) * 6371000;
+  }
+  // 사진을 어느 날 · 어느 일정에 붙일지 (위치가 1.5km 안이면 위치 우선, 아니면 시각)
+  function guessSlot(ctxDay, when, lat, lng) {
+    let dayNum = ctxDay;
+    if (when) {
+      const p = hstParts(when);
+      const hit = scheduleData.find(x => x.date.split(' ')[0] === p.md);
+      if (p.year === TRIP_YEAR && hit) dayNum = hit.day;
+    }
+    const day = getScheduleDay(dayNum);
+    if (!day) return { day: ctxDay, key: null };
+    const min = when ? hstParts(when).min : null;
+    const byTime = list => {   // 시작 시각이 사진 시각보다 이른 칸 중 마지막
+      let prev = 0, key = list.length ? list[0].logKey : null;
+      day.slots.forEach(sl => { prev = slotMinute(sl, prev); if (prev <= min && list.includes(sl)) key = sl.logKey; });
+      return key;
+    };
+    if (lat != null) {
+      // 1.5km 안 칸들 → 가장 가까운 거리에서 200m 안쪽이면 같은 곳으로 보고 시각으로 고름 (예: 할레이바의 치킨집·빙수집)
+      const near = [];
+      day.slots.forEach(sl => {
+        let d = Infinity;
+        (sl.placeIds || []).forEach(id => { const pl = PLACES[id]; if (pl && pl.lat != null) d = Math.min(d, distM(lat, lng, pl.lat, pl.lng)); });
+        if (d < 1500) near.push({ sl, d });
+      });
+      if (near.length) {
+        const dMin = Math.min(...near.map(x => x.d));
+        const close = near.filter(x => x.d <= dMin + 200).map(x => x.sl);
+        return { day: dayNum, key: min != null ? byTime(close) : close[0].logKey };
+      }
+    }
+    if (min != null) return { day: dayNum, key: byTime(day.slots) };
+    return { day: dayNum, key: null };
+  }
+
+  // ---- 사진 올리기 ----
+  let photoPickCtx = null;
+  function pickTripPhotos(day, key) {
+    if (!ensureName()) return;
+    photoPickCtx = { day, key };
+    let inp = document.getElementById('trip-photo-input');
+    if (!inp) {
+      inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true; inp.id = 'trip-photo-input'; inp.hidden = true;
+      inp.addEventListener('change', () => { const files = Array.from(inp.files || []); inp.value = ''; if (files.length) uploadTripPhotos(files, photoPickCtx); });
+      document.body.appendChild(inp);
+    }
+    inp.click();
+  }
+  async function uploadTripPhotos(files, ctx) {
+    const code = readSavedCode();
+    if (!sb || !/^\d{6}$/.test(code)) { showEntryGate('입장 코드를 다시 넣어 주세요.'); return; }
+    let ok = 0;
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      showToast(`사진 올리는 중 ${i + 1}/${files.length}…`);
+      try {
+        const ex = parseExif(await file.slice(0, 512 * 1024).arrayBuffer()) || {};
+        const when = exifDate(ex) || (file.lastModified ? new Date(file.lastModified) : null);
+        const guess = ctx.key ? { day: ctx.day, key: ctx.key } : guessSlot(ctx.day, when, ex.lat, ex.lng);
+        const big = await shrinkImage(file, 1600);
+        const small = await shrinkImage(file, 420);
+        const dim = await loadImage(big).then(im => ({ w: im.naturalWidth, h: im.naturalHeight })).catch(() => ({}));
+        const { data, error } = await sb.functions.invoke('trip-photo', { body: {
+          action: 'upload', code, image: await blobToBase64(big), thumb: await blobToBase64(small),
+          meta: { day: guess.day, slot: guess.key, takenAt: when ? when.toISOString() : null, lat: ex.lat, lng: ex.lng, w: dim.w, h: dim.h, author: myName() }
+        } });
+        if (error || !data || !data.id) throw error || new Error('upload');
+        ok++;
+      } catch (e) {
+        const st = e && e.context && e.context.status;
+        if (st === 401) { clearCode(); showEntryGate('입장 코드가 바뀌었어요. 새 코드를 넣어 주세요.'); return; }
+      }
+    }
+    showToast(ok === files.length ? `사진 ${ok}장을 올렸어요` : `사진 ${ok}/${files.length}장만 올렸어요. 나머지는 다시 시도해 주세요`);
+    loadTrip();
+  }
+
+  // ---- 사진 보기 주소 (1시간짜리, 50분 동안 다시 씀) ----
+  const signCache = {};
+  async function signPaths(paths) {
+    const now = Date.now();
+    const need = [...new Set(paths)].filter(p => p && !(signCache[p] && signCache[p].exp > now));
+    for (let i = 0; i < need.length; i += 200) {
+      const chunk = need.slice(i, i + 200);
+      try {
+        const { data } = await sb.functions.invoke('trip-photo', { body: { action: 'sign', code: readSavedCode(), paths: chunk } });
+        Object.entries((data && data.urls) || {}).forEach(([p, u]) => { signCache[p] = { url: u, exp: now + 50 * 60 * 1000 }; });
+      } catch (e) {}
+    }
+    return p => signCache[p] && signCache[p].url;
+  }
+  async function fillSignedImages(root) {
+    if (!sb || !root) return;
+    const imgs = Array.from(root.querySelectorAll('img[data-sp]')).filter(im => !im.getAttribute('src'));
+    if (!imgs.length) return;
+    const get = await signPaths(imgs.map(im => im.dataset.sp));
+    imgs.forEach(im => { const u = get(im.dataset.sp); if (u) im.src = u; });
+  }
+
+  // ---- 사진 크게 보기 ----
+  let viewer = { list: [], i: 0, day: 1 };
+  function openPhotoViewer(day, key, id) {
+    const list = key ? photosFor(key) : photosOfDay(day);
+    const i = Math.max(0, list.findIndex(p => p.id === id));
+    viewer = { list, i, day };
+    const pv = document.getElementById('photo-viewer');
+    pv.classList.remove('hidden');
+    navPush({ overlay: 'photo' });
+    showViewerPhoto();
+  }
+  function hidePhotoViewer() { const pv = document.getElementById('photo-viewer'); if (pv) pv.classList.add('hidden'); }
+  function closePhotoViewer() { if (history.state && history.state.overlay === 'photo') history.back(); else hidePhotoViewer(); }
+  async function showViewerPhoto() {
+    const p = viewer.list[viewer.i];
+    if (!p) { closePhotoViewer(); return; }
+    const img = document.getElementById('pv-img');
+    img.removeAttribute('src');
+    document.getElementById('pv-count').textContent = `${viewer.i + 1} / ${viewer.list.length}`;
+    const day = getScheduleDay(p.day || viewer.day);
+    const slot = day && day.slots.find(s => s.logKey === p.slot_key);
+    const ex = TRIP.extras[p.slot_key];
+    document.getElementById('pv-info').textContent = [p.author, p.taken_at ? fmtWhen(p.taken_at) : '', slot ? slot.placeName : ex ? ex.data.name : '이날 기타'].filter(Boolean).join(' · ');
+    const sel = document.getElementById('pv-slot');
+    const opts = day ? day.slots.map(s => `<option value="${escAttr(s.logKey)}">${esc(s.label)} · ${esc(s.placeName)}</option>`).join('') + extrasOfDay(day.day).map(r => `<option value="${escAttr(r.slot_key)}">들른 곳 · ${esc(r.data.name)}</option>`).join('') : '';
+    sel.innerHTML = `<option value="">이날 기타</option>${opts}`;
+    sel.value = p.slot_key || '';
+    document.getElementById('pv-prev').disabled = viewer.i <= 0;
+    document.getElementById('pv-next').disabled = viewer.i >= viewer.list.length - 1;
+    const get = await signPaths([p.path, p.thumb_path]);
+    if (viewer.list[viewer.i] !== p) return;
+    img.src = get(p.thumb_path) || '';
+    const full = get(p.path);
+    if (full) { const big = new Image(); big.onload = () => { if (viewer.list[viewer.i] === p) img.src = full; }; big.src = full; }
+  }
+  async function updatePhoto(patch) {
+    const p = viewer.list[viewer.i];
+    if (!p) return;
+    const { data: ok, error } = await sb.rpc('update_trip_photo', { p_code: readSavedCode(), p_id: p.id, p_day: p.day || viewer.day, p_slot: patch.slot !== undefined ? (patch.slot || null) : p.slot_key, p_deleted: !!patch.deleted });
+    if (error || !ok) { showToast('바꾸지 못했어요'); return; }
+    if (patch.deleted) { tripPhotos = tripPhotos.filter(x => x.id !== p.id); viewer.list.splice(viewer.i, 1); if (viewer.i >= viewer.list.length) viewer.i--; showToast('사진을 숨겼어요'); }
+    else { p.slot_key = patch.slot || null; showToast('일정을 바꿨어요'); }
+    refreshTripViews();
+    if (viewer.list.length) showViewerPhoto(); else closePhotoViewer();
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const pv = document.getElementById('photo-viewer');
+    if (pv) {
+      document.getElementById('pv-close').addEventListener('click', closePhotoViewer);
+      document.getElementById('pv-prev').addEventListener('click', () => { if (viewer.i > 0) { viewer.i--; showViewerPhoto(); } });
+      document.getElementById('pv-next').addEventListener('click', () => { if (viewer.i < viewer.list.length - 1) { viewer.i++; showViewerPhoto(); } });
+      document.getElementById('pv-slot').addEventListener('change', e => updatePhoto({ slot: e.target.value }));
+      document.getElementById('pv-hide').addEventListener('click', () => { if (confirm('이 사진을 앱에서 숨길까요? (구글 포토 원본에는 영향 없어요)')) updatePhoto({ deleted: true }); });
+      let x0 = null;
+      pv.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+      pv.addEventListener('touchend', e => {
+        if (x0 == null) return;
+        const dx = e.changedTouches[0].clientX - x0; x0 = null;
+        if (Math.abs(dx) > 50) document.getElementById(dx < 0 ? 'pv-next' : 'pv-prev').click();
+      });
+    }
+    const rs = document.getElementById('replan-sheet');
+    if (rs) {
+      document.getElementById('replan-close').addEventListener('click', closeReplanSheet);
+      document.getElementById('replan-backdrop').addEventListener('click', closeReplanSheet);
+    }
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (pv && !pv.classList.contains('hidden')) closePhotoViewer();
+      else if (rs && !rs.classList.contains('hidden')) closeReplanSheet();
+    });
+  });
+  Object.assign(window, { openReplanSheet, pickTripPhotos, openPhotoViewer, toggleExtraForm, submitExtra, removeExtra, setSlotStatus, saveSlotNote, undoStatus,
+    openMoveForm, dropSlot, undoMove, runReplan, applySuggestion, applyAllSuggestions, enterAdmin, leaveAdmin });
+
   function initSupabase() {
     if (!window.supabase || !window.supabase.createClient) { setSyncStatus('⚠️ 연결 불가', 'err'); renderExpenses(); return; }
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
@@ -4531,6 +5437,9 @@
     sb.channel('expenses-sync')
       .on('broadcast', { event: 'changed' }, () => loadExpenses())
       .subscribe(status => { if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setSyncStatus('◐ 수동 새로고침', 'warn'); });
+    // 실제 기록 · 일정 사진 (같은 방식: 신호만 받고 코드로 다시 불러옴)
+    loadTrip();
+    sb.channel('trip-sync').on('broadcast', { event: 'changed' }, () => loadTrip()).subscribe();
   }
 
   // ---- 영수증 사진: 축소 · 자동 인식 ----
@@ -4746,6 +5655,7 @@
         if (!ok) { msg.textContent = '코드가 맞지 않아요. (1시간에 10번 틀리면 1시간 동안 잠겨요)'; input.select(); return; }
         saveCode(code);
         gate.remove();
+        loadTrip();
         document.body.style.overflow = '';
       } catch (e) {
         msg.textContent = isCodeLocked(e) ? CODE_LOCK_MSG : '확인하지 못했어요. 인터넷 연결을 확인해 주세요.';
@@ -6263,6 +7173,8 @@
         if (st.overlay !== 'place' && st.overlay !== 'menu') hidePlaceSheet();
         if (st.overlay !== 'search') hideSearchSheet();
         if (st.overlay !== 'tip') hideTipSheet();
+        if (st.overlay !== 'replan') hideReplanSheet();
+        if (st.overlay !== 'photo') hidePhotoViewer();
         if (st.oahu) currentOahuFilter = st.oahu;
         if (st.tab && st.tab !== currentTab) switchMainScreen(st.tab, { fromHistory: true });
         if (st.day && !st.base && st.day !== currentDayIndex) updateDayView(st.day);   // 맨 처음 기록으로 돌아올 때는 보던 날짜 유지

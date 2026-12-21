@@ -1,6 +1,7 @@
 {
   "regions": ["sfo1"],
   "functions": {
-    "api/receipt-ocr.mjs": { "maxDuration": 30 }
+    "api/receipt-ocr.mjs": { "maxDuration": 30 },
+    "api/replan.mjs": { "maxDuration": 60 }
   }
 }
