@@ -31,13 +31,25 @@ const PROMPT = `너는 하와이 오아후 가족 여행(3가족 8명, 아이 �
 - 옮길 칸 이름(toLabel)은 오전/점심/오후/저녁 중 하나, toTime 은 "HH:MM" 또는 null.
 - 남은 일정(옮길 수 있는 것, locked 아님)을 다른 날로 바꾸는 것도 꼭 필요하면 제안해도 돼.
 
-JSON만 답해. 설명 문장 없이:
-{
-  "summary": "한국어 2~3문장 요약",
-  "moves": [ { "key": "일정 key", "toDay": 숫자, "toLabel": "오후", "toTime": "15:00" 또는 null, "reason": "한국어 한 문장" } ],
-  "drops": [ { "key": "일정 key", "reason": "한국어 한 문장" } ],
-  "warnings": [ "한국어 한 문장" ]
-}`;
+답은 propose_plan 도구로만 줘. summary·reason·warnings는 한국어로 짧게.`;
+
+// 답 형식을 도구 입력으로 받아서 JSON이 깨지지 않게 함
+const PLAN_TOOL = {
+  name: 'propose_plan',
+  description: '남은 일정 재조정 제안',
+  input_schema: {
+    type: 'object',
+    properties: {
+      summary: { type: 'string', description: '한국어 2~3문장 요약' },
+      moves: { type: 'array', items: { type: 'object', properties: {
+        key: { type: 'string' }, toDay: { type: 'integer' }, toLabel: { type: 'string', enum: ['오전', '점심', '오후', '저녁'] },
+        toTime: { type: ['string', 'null'], description: 'HH:MM 또는 null' }, reason: { type: 'string' } }, required: ['key', 'toDay', 'toLabel', 'reason'] } },
+      drops: { type: 'array', items: { type: 'object', properties: { key: { type: 'string' }, reason: { type: 'string' } }, required: ['key', 'reason'] } },
+      warnings: { type: 'array', items: { type: 'string' } }
+    },
+    required: ['summary', 'moves', 'drops', 'warnings']
+  }
+};
 
 async function checkAdmin(code, adminCode) {
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_ANON_KEY;
@@ -76,17 +88,17 @@ async function askClaude(apiKey, input) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({
-        model, max_tokens: 1500,
+        model, max_tokens: 2000,
+        tools: [PLAN_TOOL], tool_choice: { type: 'tool', name: 'propose_plan' },
         messages: [{ role: 'user', content: PROMPT + '\n\n' + JSON.stringify(input) }]
       })
     });
     if (r.status === 404 || r.status === 400) { lastErr = new Error(model + ' ' + r.status); console.log('anthropic', model, r.status, (await r.text()).slice(0, 200)); continue; }
     if (!r.ok) { const e = new Error('anthropic ' + r.status); e.status = r.status; throw e; }
     const out = await r.json();
-    const text = (out.content || []).filter(c => c.type === 'text').map(c => c.text).join('');
-    const m = text.match(/\{[\s\S]*\}/);
-    if (!m) throw new Error('no json');
-    return { data: JSON.parse(m[0]), model };
+    const use = (out.content || []).find(c => c.type === 'tool_use' && c.name === 'propose_plan');
+    if (!use || !use.input) throw new Error('no plan');
+    return { data: use.input, model };
   }
   throw lastErr || new Error('no model');
 }
